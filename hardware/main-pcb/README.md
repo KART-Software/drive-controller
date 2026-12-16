@@ -3,6 +3,33 @@
 Teensy 4.1 を載せる Drive Controller の基板。回路図も基板もスクリプトで白紙から作る。
 仕様と決めたことは `docs/spec.md`、部品の出どころは `docs/parts.md`。
 
+![部品面の 3D](docs/images/3d.jpg)
+
+## 配線
+
+106 × 88 mm、2 層。赤が部品面、青が裏面の線で、黒い丸はビア。GND のベタ (両面) は描いていない。部品の色はブロックごと。
+
+![配線の図](docs/images/wiring.svg)
+
+KiCad で見るときは `kicad/drive_controller.kicad_pro` を開き、基板エディターで `kicad/drive_controller.kicad_pcb` を開く。
+配線の考え方は `docs/spec.md` §5.14、コネクタのピンの並びは §5.13。
+
+## 3D
+
+部品はすべて部品面に載る。裏面は線とベタだけ。
+
+![裏面の 3D](docs/images/3d-bottom.jpg)
+
+KiCad の基板エディターで「表示」→「3D ビューアー」(Alt+3) を開くと、回しながら見られる。
+Teensy、G2 (モータードライバ)、ADC モジュール、XA コネクタなどは KiCad の標準ライブラリに 3D の形が無いので、3D ビューアーには出ない。
+上の図では、箱を組み合わせたおおよその形で補ってある (`tools/figures.py`)。
+
+基板を変えたら、図も作り直す:
+
+```bash
+python3 tools/figures.py            # build_pcb.py のあとに。docs/images/ の 3 枚を作る
+```
+
 ## 使っているもの
 
 | もの | 使う所 | 備考 |
@@ -10,6 +37,7 @@ Teensy 4.1 を載せる Drive Controller の基板。回路図も基板もスク
 | KiCad 10 (`kicad-cli`) | ERC・DRC、ネットリストの書き出し、回路図の PDF、記号ライブラリの形式の更新 | 10.0.8 で確かめている |
 | KiCad 10 (Python の `pcbnew`) | 基板の組み立て (`tools/pcb.py`、`route.py`、`routes.py`、`build_pcb.py`) | KiCad に付いてくる。下の注意を参照 |
 | KiCad 10 の標準ライブラリ (記号・フットプリント) | 抵抗・コンデンサなど、`lib/` に無い部品 | 既定は Linux の `/usr/share/kicad/symbols`・`footprints`。ほかの場所なら環境変数 `KICAD10_SYMBOL_DIR`・`KICAD10_FOOTPRINT_DIR` で指す |
+| KiCad 10 の標準の 3D モデル | 3D の図 (`tools/figures.py`) | 入れていないと、抵抗や IC が図に出ない。Linux では別のパッケージ (`kicad-packages3d`) |
 | Python 3 | すべてのスクリプト | 標準ライブラリだけ (`pathlib`、`json`、`re`、`subprocess`、`heapq` など)。pip で入れるものはない |
 
 経路探索 (A*) や回路図・基板ファイルの読み書きは、すべて `tools/` の自前のコード。
@@ -60,7 +88,7 @@ trunks.py         ブロックのあいだの配線
 tools/            生成と確認のスクリプト (使い方は各ファイルの先頭)
 lib/              生成物: 記号 (dc.kicad_sym) とフットプリント (dc.pretty)
 kicad/            生成物: KiCad のプロジェクト、回路図、基板。ライブラリ表は ../lib を指す
-docs/             spec.md (仕様と決定の記録)、parts.md (部品)
+docs/             spec.md (仕様と決定の記録)、parts.md (部品)、images/ (この README の図。tools/figures.py が作る)
 out/              生成物: DRC / ERC の結果と図 (git に入れない)
 ```
 

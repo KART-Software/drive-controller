@@ -147,7 +147,7 @@ def draw(board, path, ctx=None, box=None, scale=12.0):
     """図 (SVG)。部品の外接長方形・部品番号・パッド。ctx (routes.Ctx) があれば線 (部品面 = 赤、裏面 = 青) とビアも描く。
     box = (x0, y0, x1, y1) でその範囲だけを拡大する。"""
     W, H = pcb.WIDTH, pcb.HEIGHT
-    bx0, by0, bx1, by1 = box or (-4, -8, W + 4, H + 4)
+    bx0, by0, bx1, by1 = box or (-4, -14, W + 4, H + 4)
     w, h, s = bx1 - bx0, by1 - by0, scale
     Y = lambda y: H - y                                   # SVG は Y が下向き
     color = {ref: c for c, _, refs in GROUPS for ref in refs.split()}
@@ -204,11 +204,15 @@ def draw(board, path, ctx=None, box=None, scale=12.0):
             out.append(f'<circle cx="{x:.3f}" cy="{Y(y):.3f}" r="{d / 2}" fill="#222" fill-opacity="0.8"/>')
             out.append(f'<circle cx="{x:.3f}" cy="{Y(y):.3f}" r="{drill / 2}" fill="#eee"/>')
     if box is None:
-        lx = 0.0
-        for c, name, _ in GROUPS:
-            out.append(f'<rect x="{lx}" y="{H + 3.6}" width="2.4" height="1.8" fill="{c}" fill-opacity="0.5"/>')
-            out.append(f'<text x="{lx + 3}" y="{H + 5.1}" font-size="1.8">{name}</text>')
-            lx += 5 + len(name) * 1.9
+        lx, ly = 0.0, H + 3.6
+        tracks = [("#dd2222", "線 (部品面)", 0.9), ("#2255cc", "線 (裏面)", 0.9)] if routed else []
+        for c, name, opacity in tracks + [(c, name, 0.5) for c, name, _ in GROUPS]:
+            width = 5 + sum(1.0 if ch.isascii() else 1.8 for ch in name)
+            if lx + width > W:
+                lx, ly = 0.0, ly + 2.8
+            out.append(f'<rect x="{lx:.1f}" y="{ly:.1f}" width="2.4" height="1.8" fill="{c}" fill-opacity="{opacity}"/>')
+            out.append(f'<text x="{lx + 3:.1f}" y="{ly + 1.5:.1f}" font-size="1.8">{name}</text>')
+            lx += width
     out.append('</svg>')
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(out))
