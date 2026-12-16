@@ -12,6 +12,7 @@
   - `dc-sd-reader/` — SD リーダー (flash の 0x60080000〜)。SD カードを **USB Mass Storage** (TinyUSB、CDC も同居) で PC に見せるだけ = 普通の USB メモリとして出る。3 つの配置とフラグの約束は `dc-main/src/util/boot_layout.hpp`。
   - USB は**別リポジトリのライブラリ `Teensy4TinyUSB`** (Teensy 4 で TinyUSB のデバイス側を動かす汎用ライブラリ。USB Mass Storage + CDC、`-DUSB_DISABLED` 前提。英語、`library.json` / `README.md` / `examples/` 付き)。PlatformIO Registry の `oryomei/Teensy4TinyUSB` (github.com/ORyomei/Teensy4TinyUSB) を `dc-sd-reader/platformio.ini` の `lib_deps` で取る。ライブラリ側を直すときは、そちらで PR → 版を上げて publish → ここの `lib_deps` の版を上げる。
 - `dc-console/` — Preact + Vite の Web アプリ。Web Serial API 経由でファームウェアと USB シリアル通信し、ライブモニタリング・キャリブレーションを行う。**Logs** タブ (`/logs`、`components/LogViewer.tsx`、`src/log/`) は接続なしで使え、SD カード (USB ドライブ) かコピーしたフォルダを File System Access API で開いて run の一覧・CSV 書き出し・チャート (uPlot、Worker が概観 min / max を持ち、ズームで 1 kHz を読み直す) をする (`docs/log_viewer_spec.md`)。
+- `hardware/` — 基板 (KiCad 10)。基板ごとにフォルダを分ける。今は `main-pcb/` (Drive Controller の基板) だけ。回路図も基板もスクリプトで白紙から作る (`tools/build_sch.py` → `tools/build_pcb.py`)。`kicad/` と `lib/` は生成物なので KiCad で手で直さず、配置と配線は `floorplan.py`・`blocks/`・`trunks.py` の表を直して作り直す。要るものと動かし方は `hardware/main-pcb/README.md`、仕様と決めたことは `hardware/main-pcb/docs/spec.md`。
 - `spec/proto/drive_controller.proto` — ホスト ↔ デバイス間ワイヤフォーマットおよび永続化 `Config` の単一ソース。
 
 proto のワイヤフォーマットは `COBS( protobuf_bytes ‖ crc16_le ) 0x00` — `dc-firmware/dc-main/src/serial/` および `dc-console/src/protocol.ts` を参照。

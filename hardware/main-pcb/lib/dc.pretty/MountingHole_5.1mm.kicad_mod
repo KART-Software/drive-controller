@@ -1,0 +1,13 @@
+(footprint "MountingHole_5.1mm"
+	(version 20241229)
+	(generator "dc_gen_lib")
+	(layer "F.Cu")
+	(descr "取り付け穴 5.1 mm")
+	(property "Reference" "REF**" (at -3.50 -4.70 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "MountingHole_5.1mm" (at 0.00 4.70 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(attr exclude_from_pos_files exclude_from_bom)
+	(fp_rect (start -3.500 -3.500) (end 3.500 3.500) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))
+	(fp_rect (start -3.500 -3.500) (end 3.500 3.500) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))
+	(fp_rect (start -3.750 -3.750) (end 3.750 3.750) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))
+	(pad "" np_thru_hole circle (at 0.0000 0.0000) (size 5.1 5.1) (drill 5.1) (layers "*.Cu" "*.Mask"))
+)

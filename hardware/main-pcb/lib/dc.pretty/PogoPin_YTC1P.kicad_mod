@@ -1,0 +1,13 @@
+(footprint "PogoPin_YTC1P"
+	(version 20241229)
+	(generator "dc_gen_lib")
+	(layer "F.Cu")
+	(descr "YIYUAN YTC1P ポゴピン (台座 2.0 mm)。LCSC の登録ランドは 2.3 mm だが、2.54 mm 間隔で 2 本並べるので 2.2 mm にした")
+	(property "Reference" "REF**" (at -1.00 -2.20 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "PogoPin_YTC1P" (at 0.00 2.20 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(attr smd)
+	(fp_rect (start -1.000 -1.000) (end 1.000 1.000) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))
+	(fp_rect (start -1.000 -1.000) (end 1.000 1.000) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))
+	(fp_rect (start -1.200 -1.200) (end 1.200 1.200) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))
+	(pad "1" smd circle (at 0.0000 0.0000) (size 2.2 2.2) (layers "F.Cu" "F.Mask" "F.Paste"))
+)
