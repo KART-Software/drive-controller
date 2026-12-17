@@ -79,11 +79,11 @@ def project():
 
     # ================================================================ 列 1: コネクタ、電源、USB
     head(0, 24, "コネクタ (JST XA / VH)")
-    # J1 = アナログ (18 ピン)、J2 = モーター出力・Shutdown・デジタル・+12 V (22 ピン)。並びは配置で決めた (spec §5.13)
-    s.part("Connector_Generic:Conn_02x09_Odd_Even", "J1", "B18B-XADSS-N", "dc:JST_XA_B18B-XADSS-N", at(0, 50, 46), {
-        1: "Clutch Pos", 2: "Stroke(RL) SIG", 3: "Stroke(RR) SIG", 4: "GND", 5: "GND", 6: "GND", 7: "TPS2", 8: "GND",
-        9: "APP Target1", 10: "GPS", 11: "BPS", 12: "GND", 13: "APPS1", 14: "APPS1 Out", 15: "APPS2", 16: "APPS2 Out",
-        17: "TPS1", 18: "TPS Out"})
+    # J1 = アナログ (16 ピン)、J2 = モーター出力・Shutdown・デジタル・+12 V (22 ピン)。並びは配置で決めた (spec §5.13)
+    s.part("Connector_Generic:Conn_02x08_Odd_Even", "J1", "B16B-XADSS-N", "dc:JST_XA_B16B-XADSS-N", at(0, 50, 46), {
+        1: "Clutch Pos", 2: "Stroke(RL) SIG", 3: "Stroke(RR) SIG", 4: "GND", 5: "TPS2", 6: "GND",
+        7: "APP Target1", 8: "GPS", 9: "BPS", 10: "GND", 11: "APPS1", 12: "APPS1 Out", 13: "APPS2", 14: "APPS2 Out",
+        15: "TPS1", 16: "TPS Out"})
     s.part("Connector_Generic:Conn_02x11_Odd_Even", "J2", "B22B-XADSS-N", "dc:JST_XA_B22B-XADSS-N", at(0, 50, 80), {
         1: "Motor B", 2: "Motor B", 3: "Motor A", 4: "Motor A", 5: "Shutdown In", 6: "Shutdown Out", 7: "REF SIG", 8: "GND",
         9: "CAN L", 10: "CAN H", 11: "Starter SIG Out", 12: "BL SIG Out", 13: "UP SIG Out", 14: "DOWN SIG Out",
@@ -210,7 +210,7 @@ def project():
     p.C("10nF", "+3V3", "GND")
 
     head(2, 160, "モーター電源のハイサイドスイッチ (spec §5.7)")
-    s.two("Device:Fuse", "F2", "5x20 mm (696108003002)", "dc:Fuseholder_Wuerth_696108003002", at(2, 30, 170), "r", "Motor 12V In", "VM_FUSED")
+    s.two("Device:Fuse", "F2", "5x20 mm (PTF-77)", "dc:Fuseholder_XFCN_PTF-77", at(2, 30, 170), "r", "Motor 12V In", "VM_FUSED")
     s.two("Device:D_Zener", "D3", "SMDJ16A", "Diode_SMD:D_SMC", at(2, 30, 180), "r", "VM_FUSED", "Motor 0V")
     s.part("dc:BTS7008-1EPP", "U4", "BTS7008-1EPP", "Package_SO:Infineon_PG-TSDSO-14-22", at(2, 50, 200), {
         15: "VM_FUSED", 1: "HSS_GND", 2: "HSS_IN", 3: "HSS_DEN", 4: N, 5: N, 6: N, 7: N, 11: N,
@@ -277,11 +277,13 @@ def project():
     p.C("100nF", "+5V", "GND")
     p.C("1uF", "+5V_AUX", "GND")
 
-    head(3, 232, "取り付け穴 (4 つとも GND につながない)")
+    head(3, 232, "取り付け穴 (4 つとも GND につながない)、実装用の基準マークと位置決め穴")
     for i in range(4):
         s.part("Mechanical:MountingHole", f"MH{i + 1}", "5.1mm", "dc:MountingHole_5.1mm", at(3, 10 + 12 * i, 244), {})
     for i in range(3):          # 実装機の位置合わせ用の基準マーク (部品面)
         s.part("Mechanical:Fiducial", f"FID{i + 1}", "Fiducial", "Fiducial:Fiducial_1mm_Mask2mm", at(3, 70 + 12 * i, 244), {})
+    for i in range(3):          # JLC の実装で基板を固定する位置決め穴
+        s.part("Mechanical:MountingHole", f"TH{i + 1}", "1.152mm", "MountingHole:ToolingHole_1.152mm", at(3, 115 + 14 * i, 244), {})
 
     # ================================================================ APPS・TPS の断線の検出 (spec §5.16)。図では J1 の右、R1 の下。
     # ほかの抵抗の番号 (R1〜R39) が動かないように最後に作る

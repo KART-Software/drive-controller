@@ -86,9 +86,7 @@ def adc(fp):
 
 
 def motor_fuse(fp):
-    x0, y0, x1, y1 = body(fp)
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    return [(x0, y0, x1, y1, 0, 4, BLACK), (cx - 2.6, cy - 10, cx + 2.6, cy + 10, 4, 9, METAL)]
+    return [(*body(fp), 0, 11.6, GREEN)]         # ふた付き
 
 
 def battery(fp):
