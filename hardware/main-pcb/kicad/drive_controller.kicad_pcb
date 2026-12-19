@@ -279,7 +279,7 @@
 		(layer "F.Cu")
 		(uuid "00718544-b16e-5145-beba-a3d16aa9ae36")
 		(at 116.8 68)
-		(descr "CR2032 ホルダー XDCR-2032-603 (LCSC の登録ランド。電池 (直径 20 mm) が上下にはみ出すぶんもコートヤードに入れた。1 = +、2 = − は登録データのシルクから。実物で要確認)")
+		(descr "CR2032 ホルダー XDCR-2032-603 (LCSC の登録ランド。電池 (直径 20 mm) が上下にはみ出すぶんもコートヤードに入れた。1 = +、2 = − は登録データのシルクから。実物で要確認。1 番の内側に + の印)")
 		(property "Reference" "BT1"
 			(at -11 -9.2 0)
 			(layer "F.SilkS")
@@ -327,8 +327,28 @@
 		(path "/f665cbaa-717a-5ddc-a0b1-56e25e835d17")
 		(sheetname "/")
 		(sheetfile "drive_controller.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -10.15 0)
+			(end -8.65 0)
+			(stroke
+				(width 0.2)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "97d46405-1aad-5d08-aa75-5926ca44697b")
+		)
+		(fp_line
+			(start -9.4 0.75)
+			(end -9.4 -0.75)
+			(stroke
+				(width 0.2)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "0cb06a50-11eb-5a92-a002-600c07cd2cbc")
+		)
 		(fp_rect
 			(start -11 -8)
 			(end 11 8)

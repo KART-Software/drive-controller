@@ -79,14 +79,16 @@ FOOTPRINTS = {
     "BatteryHolder_XDCR-2032-603": ([("1", -14.5, 0, "smd", 0, (3.0, 4.2)), ("2", 14.5, 0, "smd", 0, (3.0, 4.2))],
                                     [(-11.0, -8.0, 11.0, 8.0)],
                                     [(-16.25, -8.25, 16.25, 8.25), (-5.7, 8.3, 5.7, 10.2), (-5.7, -10.2, 5.7, -8.3)], "smd",
-                                    "CR2032 ホルダー XDCR-2032-603 (LCSC の登録ランド。電池 (直径 20 mm) が上下にはみ出すぶんもコートヤードに入れた。1 = +、2 = − は登録データのシルクから。実物で要確認)"),
+                                    "CR2032 ホルダー XDCR-2032-603 (LCSC の登録ランド。電池 (直径 20 mm) が上下にはみ出すぶんもコートヤードに入れた。1 = +、2 = − は登録データのシルクから。実物で要確認。1 番の内側に + の印)",
+                                    [((-10.15, 0), (-8.65, 0)), ((-9.4, -0.75), (-9.4, 0.75))]),
     "MountingHole_5.1mm": ([("", 0, 0, "np", 5.1, (5.1, 5.1))], [(-3.5, -3.5, 3.5, 3.5)], None,
                            "exclude_from_pos_files exclude_from_bom", "取り付け穴 5.1 mm"),
 }
 
 
 def footprint(name, spec):
-    pads, boxes, courtyards, attr, descr = spec
+    pads, boxes, courtyards, attr, descr, *rest = spec
+    lines = rest[0] if rest else []         # シルクの線 ((x0, y0), (x1, y1)) (極性の印など)
     x0, y0, x1, y1 = boxes[0]
     font = "(effects (font (size 1 1) (thickness 0.15)))"
     out = [f'(footprint "{name}"\n\t(version 20241229)\n\t(generator "dc_gen_lib")\n\t(layer "F.Cu")\n\t(descr "{descr}")\n',
@@ -104,6 +106,8 @@ def footprint(name, spec):
         rect(box, "F.Fab", 0.1)
     for box in courtyards or [(x0 - 0.25, y0 - 0.25, x1 + 0.25, y1 + 0.25)]:
         rect(box, "F.CrtYd", 0.05)
+    for (a, b), (c, d) in lines:
+        out.append(f'\t(fp_line (start {a:.3f} {-b:.3f}) (end {c:.3f} {-d:.3f}) (stroke (width 0.2) (type solid)) (layer "F.SilkS"))\n')
     for num, x, y, kind, drill, (w, h) in pads:
         at = f"(at {x + 0.0:.4f} {-y + 0.0:.4f})"
         if kind == "smd":

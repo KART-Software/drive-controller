@@ -513,8 +513,8 @@ class Sheet:
             name = part.sym.lib_id
             if name.startswith(("Connector:TestPoint", "Jumper:SolderJumper", "Mechanical:MountingHole")):
                 flags = {"bom": "no", "pos": "no"}
-            elif name == "Device:Battery_Cell":
-                flags = {"pos": "no"}       # リフロー不可の電池。実装後に手はんだする
+            elif name == "Mechanical:Fiducial":
+                flags = {"bom": "no"}       # 買う部品ではない。標準のフットプリントと同じく BOM から外す
             out.append(placed(part.sym, f"part/{part.ref}", part.at, part.rot, part.mirror, ref0, part.value,
                               part.footprint, fields, flags, paths(part.ref)))
         serial = 0
