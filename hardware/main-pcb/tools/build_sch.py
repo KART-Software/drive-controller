@@ -259,11 +259,11 @@ def project():
     p.C("10uF", "+5V", "GND", C0805)
     p.C("10uF", "+5V", "GND", C0805)
 
-    head(3, 136, "CAN (終端はジャンパ JP1。既定は切断)")
+    head(3, 136, "CAN (終端ははんだジャンパ JP1。既定は切断)")
     s.part("dc:TJA1044GT3", "U13", "TJA1044GT/3", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", at(3, 50, 150),
            {1: "CTX", 2: "GND", 3: "+5V", 4: "CRX", 5: "+3V3", 6: "CAN L", 7: "CAN H", 8: "GND"})
     s.part("dc:NUP2105L", "D4", "TPNUP2105LT1G", "Package_TO_SOT_SMD:SOT-23", at(3, 50, 168), {1: "CAN L", 2: "CAN H", 3: "GND"})
-    s.part("Connector_Generic:Conn_01x02", "JP1", "CAN 終端", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", at(3, 50, 180),
+    s.part("Jumper:SolderJumper_2_Open", "JP1", "CAN 終端", "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm", at(3, 50, 180),
            {1: "CAN H", 2: "CAN_TERM"})
     p = Strip(3, 144)
     p.C("100nF", "+5V", "GND")
