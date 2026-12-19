@@ -24,6 +24,7 @@ import pcbnew  # noqa: E402
 import blocks  # noqa: E402
 import check  # noqa: E402
 import floorplan  # noqa: E402
+import logo  # noqa: E402
 import pcb  # noqa: E402
 import routes  # noqa: E402
 
@@ -57,6 +58,7 @@ def build(only=None):
         if bad:
             failed[blk.name] = bad
     if only is None:
+        logo.add(board.board, floorplan.TITLE)
         ctx.relayered = ctx.r.relayer(skip={ctx.net(n) for n in ("GND", "VM_FUSED", "VM_SW")})
         ctx.straightened = ctx.r.straighten(skip={ctx.net(n) for n in ("GND", "VM_FUSED", "VM_SW")})
         ctx.glossed = ctx.r.gloss()

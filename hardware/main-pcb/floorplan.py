@@ -23,6 +23,9 @@ FIXED = {
     "TH1": (10.5, 82.5, 0), "TH2": (3.0, 10.5, 0), "TH3": (103.0, 10.5, 0),
 }
 
+# ---- 部品面のシルクの表題 (tools/logo.py): ロゴの左下と高さ [mm]、その右に並べる文字と高さ。Teensy の上の縁の帯 (C26 と FID2 のあいだ)
+TITLE = {"logo": "art/kart_logo.png", "at": (37.0, 82.0), "height": 4.8, "text": "KART Drive Controller v3", "text_height": 1.1}
+
 # ---- 取り付け穴のまわりを空ける円の半径: M5 のキャップボルト (六角穴付きボルト、ISO 4762。頭の直径 8.5 mm) の頭 + 0.5 mm。
 # 穴は 4 つとも GND につながず、円の中は両面とも銅箔を入れない (docs/spec.md §2、§5.14)
 MH_CLEAR = 4.75

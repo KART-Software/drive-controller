@@ -85,6 +85,7 @@ KiCad を一度起動して回路図エディターを開き、標準のライ�
 floorplan.py      位置の決まっている部品と、各ブロックの原点
 blocks/*.py       ブロックごとの配置と配線 (ブロックの中の相対座標)
 trunks.py         ブロックのあいだの配線
+art/              部品面のシルクに入れるロゴの画像 (tools/logo.py が読む。置き場所は floorplan.py の TITLE)
 tools/            生成と確認のスクリプト (使い方は各ファイルの先頭)
 lib/              生成物: 記号 (dc.kicad_sym) とフットプリント (dc.pretty)
 kicad/            生成物: KiCad のプロジェクト、回路図、基板。ライブラリ表は ../lib を指す
@@ -102,6 +103,7 @@ out/              生成物: DRC / ERC の結果と図 (git に入れない)
 - **自作 ADS8688A モジュール** ([ORyomei/ads8688a-module](https://github.com/ORyomei/ads8688a-module)): CERN-OHL-P-2.0 (制限の少ないもの)。外形とランドの寸法だけを使う。
 - **道具**: KiCad (GPL) の `pcbnew` を import して使うが、KiCad 本体はこのリポジトリに入れない。生成した回路図・基板のファイルには
   KiCad のライセンスはかからない。Python の標準ライブラリのほかに、ほかの人のコードは入れていない。
+- **`art/kart_logo.png`**: チーム (KART) のロゴ。ユーザーから受け取ったもの (2026-12-20)。
 
 配置と配線の正は `floorplan.py`・`blocks/`・`trunks.py` の表。`kicad/` の回路図と基板を KiCad で手で直したら表に戻し、
 白紙から作り直して同じ結果になるかを確かめる。
