@@ -69,12 +69,17 @@ python3 tools/build_sch.py --pdf    # さらに out/sch/ に回路図の PDF
 python3 tools/build_pcb.py          # kicad/ の基板を作る: 配置 → 配線 → ベタ → 保存 → DRC → 図 (out/pcb/board.svg)
 python3 tools/build_pcb.py --block motor    # そのブロックだけの基板を out/pcb/blocks/ に作って DRC
 python3 tools/build_pcb.py --box 80,50,106,70   # その範囲 (x0,y0,x1,y1) の拡大図 out/pcb/zoom.svg も出す
+python3 tools/fab.py               # build_pcb.py のあとに。out/fab/ に発注ファイル (ガーバーの zip、JLC 向けの BOM と実装位置)
 
 python3 tools/to_png.py out/pcb/board.svg   # AI が図を見るときだけ: PNG にする (PDF も可)
 ```
 
 基板は回路図のネットリストから作るので、回路図を変えたら `build_sch.py` → `build_pcb.py` の順に動かす。
 どちらも、問題が 1 つでもあれば終了コードが 1 になる (`build_sch.py` は ERC と照合、`build_pcb.py` は DRC・回路図との食い違い・未接続・置けなかった線や部品)。
+
+develop への PR では、GitHub Actions (`.github/workflows/main-pcb.yml`) が KiCad 10.0.8 の公式イメージの中で同じ手順で作り直し、
+`lib/`・`kicad/` がコミットと違えば失敗にする。発注ファイル (`tools/fab.py` の出力) と ERC・DRC の結果は artifact `main-pcb-fab` (30 日) に出る。
+生成物を変えたら、手元で作り直してからコミットする。
 
 ERC に「The current configuration does not include the symbol library」が並ぶときは、KiCad の標準ライブラリの表がまだ無い。
 KiCad を一度起動して回路図エディターを開き、標準のライブラリの表を作ってから動かし直す。
