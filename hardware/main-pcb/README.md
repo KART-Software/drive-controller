@@ -34,7 +34,7 @@ python3 tools/figures.py            # build_pcb.py のあとに。docs/images/ �
 
 | もの | 使う所 | 備考 |
 |---|---|---|
-| KiCad 10 (`kicad-cli`) | ERC・DRC、ネットリストの書き出し、回路図の PDF、記号ライブラリの形式の更新 | 10.0.8 で確かめている |
+| KiCad 10 (`kicad-cli`) | ERC・DRC、ネットリストの書き出し、回路図の PDF、記号ライブラリの形式の更新 | 10.0.9 (ライブラリも 10.0.9) で確かめている。CI と同じ版にする |
 | KiCad 10 (Python の `pcbnew`) | 基板の組み立て (`tools/pcb.py`、`route.py`、`routes.py`、`build_pcb.py`) | KiCad に付いてくる。下の注意を参照 |
 | KiCad 10 の標準ライブラリ (記号・フットプリント) | 抵抗・コンデンサなど、`lib/` に無い部品 | 既定は Linux の `/usr/share/kicad/symbols`・`footprints`。ほかの場所なら環境変数 `KICAD10_SYMBOL_DIR`・`KICAD10_FOOTPRINT_DIR` で指す |
 | KiCad 10 の標準の 3D モデル | 3D の図 (`tools/figures.py`) | 入れていないと、抵抗や IC が図に出ない。Linux では別のパッケージ (`kicad-packages3d`) |
@@ -77,7 +77,7 @@ python3 tools/to_png.py out/pcb/board.svg   # AI が図を見るときだけ: PN
 基板は回路図のネットリストから作るので、回路図を変えたら `build_sch.py` → `build_pcb.py` の順に動かす。
 どちらも、問題が 1 つでもあれば終了コードが 1 になる (`build_sch.py` は ERC と照合、`build_pcb.py` は DRC・回路図との食い違い・未接続・置けなかった線や部品)。
 
-develop への PR では、GitHub Actions (`.github/workflows/main-pcb.yml`) が KiCad 10.0.8 の公式イメージの中で同じ手順で作り直し、
+develop への PR では、GitHub Actions (`.github/workflows/main-pcb.yml`) が KiCad 10.0.9 の公式イメージの中で同じ手順で作り直し、
 `lib/`・`kicad/` がコミットと違えば失敗にする。発注ファイル (`tools/fab.py` の出力) と ERC・DRC の結果は artifact `main-pcb-fab` (30 日) に出る。
 生成物を変えたら、手元で作り直してからコミットする。
 

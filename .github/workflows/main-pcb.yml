@@ -26,7 +26,7 @@ jobs:
     # 手元と同じ版の KiCad (公式のイメージ。pcbnew の Python と記号・フットプリントのライブラリ入り)。
     # イメージの利用者は kicad だが、作業場所に書けるよう root で動かす
     container:
-      image: kicad/kicad:10.0.8
+      image: kicad/kicad:10.0.9
       options: --user root
     defaults:
       run:
