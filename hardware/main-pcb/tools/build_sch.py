@@ -141,7 +141,7 @@ def project():
     p = Strip(1, 30)
     p.C("100nF", "+3V3", "GND")
     for name in ("WSS(FL) SIG", "WSS(FR) SIG", "WSS(RL) SIG", "WSS(RR) SIG", "RPM(I) SIG"):
-        p.R("4.7k (DNP)", name, "+5V")          # センサーの出力の形が分かるまで未実装 (spec §8)
+        p.R("4.7k", name, "+5V")                # オープンコレクタのセンサーでも動き、線が抜けても入力が浮かない (spec §5.17)
     p.R("100k", "ETC Shutdown SIG", "GND")
 
     head(1, 78, "Teensy 4.1 (ピンソケット)")
@@ -174,8 +174,8 @@ def project():
     s.part("dc:TLV9004", "U9", "TLV9004IPWR", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", at(1, 50, 258), {
         4: "+5V", 11: "GND",
         # 回路の割り当ては配線で決めた (1 = APPS2、2 = TPS1、3 = APPS1、4 = モーター電流)
-        3: "APPS2", 2: "APPS2_buf", 1: "APPS2_buf", 5: "TPS1", 6: "TPS_buf", 7: "TPS_buf",
-        10: "APPS1", 9: "APPS1_buf", 8: "APPS1_buf", 12: "Motor CS", 13: "Motor CS_buf", 14: "Motor CS_buf"})
+        3: "APPS2_IN", 2: "APPS2_buf", 1: "APPS2_buf", 5: "TPS1_IN", 6: "TPS_buf", 7: "TPS_buf",
+        10: "APPS1_IN", 9: "APPS1_buf", 8: "APPS1_buf", 12: "Motor CS", 13: "Motor CS_buf", 14: "Motor CS_buf"})
     p = Strip(1, 246)
     p.C("100nF", "+5V", "GND")
     p.R("100", "APPS1_buf", "APPS1 Out")
@@ -233,11 +233,12 @@ def project():
     p.R("10k", "Motor FLT", "+3V3")
 
     head(2, 276, "Shutdown のフォトリレー")
-    s.part("dc:AQY212GS", "K1", "AQY212GSX", "Package_SO:SOP-4_4.4x2.6mm_P1.27mm", at(2, 50, 290),
-           {1: "SDR_A", 2: "GND", 3: "Shutdown In", 4: "Shutdown Out"})
+    s.part("dc:AQY212GS", "K1", "AQY212GSX", "dc:Panasonic_SOP-4_AQY212GS", at(2, 50, 290),
+           {1: "SDR_A", 2: "SDR_K", 3: "Shutdown In", 4: "Shutdown Out"})
     p = Strip(2, 284)
-    p.R("330", "Shutdown Relay", "SDR_A")
+    p.R("470", "+5V", "SDR_A")                    # LED に約 8 mA。Teensy のピンでは直接引かず、Q1 で GND 側を切る (spec §5.17)
     p.R("10k", "Shutdown Relay", "GND")
+    s.part("Transistor_FET:AO3400A", "Q1", "AO3400A", "Package_TO_SOT_SMD:SOT-23", at(2, 20, 306), {1: "Shutdown Relay", 2: "GND", 3: "SDR_K"})
 
     # ================================================================ 列 4: ADC、CAN、予備の 5 V、取り付け穴
     head(3, 24, "ADC (自作 ADS8688A モジュール 2 枚、デイジーチェーン。U10 → U11 → MISO)")
@@ -261,7 +262,7 @@ def project():
     head(3, 136, "CAN (終端はジャンパ JP1。既定は切断)")
     s.part("dc:TJA1044GT3", "U13", "TJA1044GT/3", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", at(3, 50, 150),
            {1: "CTX", 2: "GND", 3: "+5V", 4: "CRX", 5: "+3V3", 6: "CAN L", 7: "CAN H", 8: "GND"})
-    s.part("dc:NUP2105L", "D4", "TPNUP2105LT1G", "Package_TO_SOT_SMD:SOT-23", at(3, 50, 168), {1: "CAN H", 2: "CAN L", 3: "GND"})
+    s.part("dc:NUP2105L", "D4", "TPNUP2105LT1G", "Package_TO_SOT_SMD:SOT-23", at(3, 50, 168), {1: "CAN L", 2: "CAN H", 3: "GND"})
     s.part("Connector_Generic:Conn_01x02", "JP1", "CAN 終端", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", at(3, 50, 180),
            {1: "CAN H", 2: "CAN_TERM"})
     p = Strip(3, 144)
@@ -290,6 +291,11 @@ def project():
     p = Strip(0, 36)
     for name, to in (("APPS1", "GND"), ("APPS2", "+5V"), ("TPS1", "+5V"), ("TPS2", "GND")):
         p.R("47k", name, to)
+    # ================================================================ 2026-12-18 のレビューで足したもの (spec §5.17)。番号がずれないように最後に作る
+    for name in ("APPS1", "APPS2", "TPS1"):       # この基板だけ電源が落ちたとき、センサーから U9 へ流れ込む電流を抑える
+        p.R("10k", name, f"{name}_IN")
+    p = Strip(2, 218)
+    p._two("Device:C_Polarized", "C", "220uF 35V", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", "VM_FUSED", "Motor 0V")    # G2 の電源。U4 の手前
     return pro
 
 

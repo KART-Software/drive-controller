@@ -46,7 +46,7 @@ SYMBOLS = [
     {"name": "CD74HC4050", "ref": "U", "footprint": "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "description": "TI CD74HC4050PWR 6 回路バッファ、入力 15 V まで (SCHS205I)",
      "left": pins((3, "1A"), (5, "2A"), (7, "3A"), (9, "4A"), (11, "5A"), (14, "6A"), (13, "NC"), (1, "VCC")),
      "right": pins((2, "1Y"), (4, "2Y"), (6, "3Y"), (10, "4Y"), (12, "5Y"), (15, "6Y"), (16, "NC"), (8, "GND"))},
-    {"name": "AQY212GS", "ref": "K", "footprint": "Package_SO:SOP-4_4.4x2.6mm_P1.27mm", "description": "Panasonic AQY212GSX PhotoMOS 60 V 1 A",
+    {"name": "AQY212GS", "ref": "K", "footprint": "dc:Panasonic_SOP-4_AQY212GS", "description": "Panasonic AQY212GSX PhotoMOS 60 V 1 A",
      "left": pins((1, "A"), (2, "K")), "right": pins((4, "OUT"), (3, "OUT"))},
     {"name": "MAX9924", "ref": "U", "footprint": "Package_SO:MSOP-10_3x3mm_P0.5mm", "description": "MAX9924UAUB+T 可変リラクタンスセンサ インターフェース (19-4283)",
      "left": pins((1, "IN+"), (2, "IN-"), None, (4, "BIAS"), None, (6, "ZERO_EN"), (9, "INT_THRS"), None, (10, "VCC")),

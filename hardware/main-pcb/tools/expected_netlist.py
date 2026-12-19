@@ -7,6 +7,7 @@
   U4  BTS7008-1EPP 1 GND / 2 IN / 3 DEN / 4 IS / 5, 6, 7, 11 未接続 / 8〜10, 12〜14 OUT / 15 (裏のパッド) VS
   U5  Pololu G2    1, 2 GND / 3 VREF / 4 DIR / 5 PWM / 6 SLP / 7 FLT / 8 CS / 9 3V3 / 10 VM / 11 GND / 12 OUTB / 13 OUTA / 14 VIN
   K1  AQY212GS     1 A / 2 K / 3, 4 出力
+  Q1  AO3400A      1 G / 2 S / 3 D
   U7  CD74HC4050   1 VCC / 3→2, 5→4, 7→6, 9→10, 11→12, 14→15 / 8 GND / 13, 16 未接続
   U8  SN74AHCT125  1, 4, 10, 13 OE / 2→3, 5→6, 9→8, 12→11 / 7 GND / 14 VCC
   U9  TLV9004      1 OUT1 2 IN1- 3 IN1+ / 4 V+ / 5 IN2+ 6 IN2- 7 OUT2 / 8 OUT3 9 IN3- 10 IN3+ / 11 V- / 12 IN4+ 13 IN4- 14 OUT4
@@ -39,7 +40,7 @@ NETS = {
             "U10.D1", "U10.D2", "U11.D1", "U11.D2"],
     "+3V3": ["U3.44", "U3.47", "U7.1", "U12.5", "U12.8", "U13.5", "U10.D15", "U10.D16", "U11.D15", "U11.D16"],
     "GND": (_p("J1", 4, 6, 10) + _p("J2", 8, 22) + _p("J4", 4, 8) + ["D1.2", "U1.4", "U2.2", "U2.4", "LED1.1", "LED2.1"]
-            + _p("J5", "A1", "A12", "B1", "B12", "SH") + ["U7.8", "BT1.2", "U9.11", "U14.5", "K1.2", "D4.3", "U15.2"]
+            + _p("J5", "A1", "A12", "B1", "B12", "SH") + ["U7.8", "BT1.2", "U9.11", "U14.5", "Q1.2", "D4.3", "U15.2"]
             + _p("U3", 43, 45, 46) + _p("U8", 7, 1, 4, 10, 13) + _p("U12", 2, 3, 6, 7) + _p("U5", 1, 2)
             + _p("U13", 2, 8) + _p("U10", *ADC_GND, "D6") + _p("U11", *ADC_GND)),
     "VBAT": ["U3.VBAT", "BT1.1"],
@@ -72,13 +73,17 @@ NETS = {
     "Shutdown In": ["J2.5", "K1.3"],
     "Shutdown Out": ["J2.6", "K1.4"],
     "SDR_A": ["K1.1"],
-    "Shutdown Relay": ["U3.29"],
+    "SDR_K": ["K1.2", "Q1.3"],
+    "Shutdown Relay": ["U3.29", "Q1.1"],
     "ETC Shutdown SIG": ["J2.20", "U7.14"],
     "ETC Shutdown SIG_buf": ["U7.15", "U3.16"],
     # ---- アナログ入力と写しの出力
-    "APPS1": ["J1.11", "U9.10", "U10.A9"],
-    "APPS2": ["J1.13", "U9.3", "U10.A12"],
-    "TPS1": ["J1.15", "U9.5", "U10.A14"],
+    "APPS1": ["J1.11", "U10.A9"],
+    "APPS1_IN": ["U9.10"],
+    "APPS2": ["J1.13", "U10.A12"],
+    "APPS2_IN": ["U9.3"],
+    "TPS1": ["J1.15", "U10.A14"],
+    "TPS1_IN": ["U9.5"],
     "TPS2": ["J1.5", "U10.A1"],
     "APP Target1": ["J1.7", "U10.A3"],
     "BPS": ["J1.9", "U10.A8"],
@@ -119,8 +124,8 @@ NETS = {
     # ---- CAN
     "CTX": ["U3.31", "U13.1"],
     "CRX": ["U3.30", "U13.4"],
-    "CAN H": ["J2.10", "U13.7", "D4.1", "JP1.1"],
-    "CAN L": ["J2.9", "U13.6", "D4.2"],
+    "CAN H": ["J2.10", "U13.7", "D4.2", "JP1.1"],
+    "CAN L": ["J2.9", "U13.6", "D4.1"],
     "CAN_TERM": ["JP1.2"],
     # ---- パルス入力
     "WSS(FL) SIG": ["J2.15", "U7.3"],
@@ -165,7 +170,7 @@ PASSIVES = [
     ("C", "22uF", "+5V", "GND"), ("C", "1uF", "+5V", "GND"), ("R", "1k", "+5V", "LED_5V"),
     # USB-C の CC
     ("R", "5.1k", "USB_CC1", "GND"), ("R", "5.1k", "USB_CC2", "GND"),
-    # 4050: バイパス、未実装のプルアップ 5 本、ETC Shutdown SIG のプルダウン
+    # 4050: バイパス、プルアップ 5 本、ETC Shutdown SIG のプルダウン
     ("C", "100nF", "+3V3", "GND"),
     ("R", "4.7k", "WSS(FL) SIG", "+5V"), ("R", "4.7k", "WSS(FR) SIG", "+5V"), ("R", "4.7k", "WSS(RL) SIG", "+5V"),
     ("R", "4.7k", "WSS(RR) SIG", "+5V"), ("R", "4.7k", "RPM(I) SIG", "+5V"), ("R", "100k", "ETC Shutdown SIG", "GND"),
@@ -181,6 +186,10 @@ PASSIVES = [
     ("R", "100", "APPS1_buf", "APPS1 Out"), ("R", "100", "APPS2_buf", "APPS2 Out"), ("R", "100", "TPS_buf", "TPS Out"),
     # 断線を範囲外にする抵抗 (spec §5.16)。APPS は 0 % より下、TPS は 100 % より上、BPS は上限より上へ
     ("R", "47k", "APPS1", "GND"), ("R", "47k", "APPS2", "+5V"), ("R", "47k", "TPS1", "+5V"), ("R", "47k", "TPS2", "GND"), ("R", "47k", "BPS", "+5V"),
+    # オペアンプの入力の直列 10 kΩ 3 本 (電源が落ちたときに流れ込む電流を抑える)
+    ("R", "10k", "APPS1", "APPS1_IN"), ("R", "10k", "APPS2", "APPS2_IN"), ("R", "10k", "TPS1", "TPS1_IN"),
+    # G2 の電源のまとまった容量 (スイッチ U4 の手前)
+    ("C", "220uF", "VM_FUSED", "Motor 0V"),
     # MAX9924 モード A1 (Fig. 2): 入力 10 kΩ × 2 + 1 nF、BIAS は 1 kΩ / 1 kΩ + 10 µF + 100 nF、COUT のプルアップ、VCC に 10 nF + 100 nF + 1 µF
     ("R", "10k", "REF SIG", "VR_INP"), ("R", "10k", "VR_INN", "GND"), ("C", "1nF", "VR_INP", "VR_INN"),
     ("R", "1k", "+5V", "VR_BIAS"), ("R", "1k", "VR_BIAS", "GND"), ("C", "10uF", "VR_BIAS", "GND"), ("C", "100nF", "VR_BIAS", "GND"),
@@ -193,8 +202,8 @@ PASSIVES = [
     ("R", "4.7k", "VM_SW", "LED_VM"),
     # モータードライバの FLT (オープンドレイン) のプルアップ
     ("R", "10k", "Motor FLT", "+3V3"),
-    # フォトリレー: LED の直列 330 Ω、起動中に点かないためのプルダウン
-    ("R", "330", "Shutdown Relay", "SDR_A"), ("R", "10k", "Shutdown Relay", "GND"),
+    # フォトリレー: LED の直列 470 Ω (+5 V から。GND 側を Q1 で切る)、起動中に点かないための Q1 のゲートのプルダウン
+    ("R", "470", "+5V", "SDR_A"), ("R", "10k", "Shutdown Relay", "GND"),
     # ADC: SPI の直列 33 Ω 3 本、RST のプルアップ、+5V のまとまった容量 2 個
     ("R", "33", "ADC_SCK", "ADC_SCK_R"), ("R", "33", "ADC_MOSI", "ADC_MOSI_R"), ("R", "33", "ADC_CS", "ADC_CS_R"),
     ("R", "10k", "ADC_RST", "+3V3"), ("C", "10uF", "+5V", "GND"), ("C", "10uF", "+5V", "GND"),
