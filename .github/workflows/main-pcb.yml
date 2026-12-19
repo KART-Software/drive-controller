@@ -33,7 +33,7 @@ jobs:
         shell: bash
         working-directory: hardware/main-pcb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: KiCad の設定 (標準ライブラリの表) を HOME へ
         run: |
@@ -68,7 +68,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python3 tools/fab.py
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: main-pcb-fab
