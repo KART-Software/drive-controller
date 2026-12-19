@@ -149,10 +149,10 @@ def project():
         # SPI の割り当ては配線で決めた: IMU = LPSPI4 (10〜13)、ADC = LPSPI3 (CS 38 / MISO 39 / MOSI 26 / SCK 27)
         0: N, 1: N, 2: N, 3: N, 4: N, 5: N,
         6: N, 7: N, 8: "IMU_INT", 9: "IMU_CLKIN", 10: "IMU_CS", 11: "IMU_MOSI", 12: "IMU_MISO", 13: "IMU_SCK",
-        14: "REF_COUT", 15: "RPM(I)_buf", 16: "ETC Shutdown SIG_buf", 17: N, 18: N, 19: N,
-        20: "Motor FLT", 21: "Motor SLP", 22: "Motor PWM", 23: "Motor DIR", 24: "WSS(FL)_buf", 25: "WSS(FR)_buf",
-        26: "ADC_MOSI", 27: "ADC_SCK", 28: "WSS(RL)_buf", 29: "Shutdown Relay", 30: "CRX", 31: "CTX", 32: "Motor Power EN", 33: "UP SIG Out_buf", 34: "DOWN SIG Out_buf", 35: "Starter_buf",
-        36: "WSS(RR)_buf", 37: "BL_buf", 38: "ADC_CS", 39: "ADC_MISO", 40: N, 41: N,
+        14: "REF_COUT", 15: "RPM(I)_buf", 16: "ETC Shutdown SIG_buf", 17: "Motor FLT", 18: N, 19: N,
+        20: N, 21: N, 22: "Motor PWM", 23: N, 24: "WSS(FL)_buf", 25: "WSS(FR)_buf",
+        26: "ADC_MOSI", 27: "ADC_SCK", 28: "WSS(RL)_buf", 29: "Shutdown Relay", 30: "CRX", 31: "CTX", 32: "Motor Power EN", 33: "Starter_buf", 34: "BL_buf", 35: "UP SIG Out_buf",
+        36: "DOWN SIG Out_buf", 37: "WSS(RR)_buf", 38: "ADC_CS", 39: "ADC_MISO", 40: "Motor DIR", 41: "Motor SLP",
         42: "+5V", 43: "GND", 44: "+3V3", 45: "GND", 46: "GND", 47: "+3V3", "VBAT": "VBAT"})
     s.two("Device:Battery_Cell", "BT1", "XDCR-2032-603 (CR2032)", "dc:BatteryHolder_XDCR-2032-603", at(1, 20, 160), "d", "VBAT", "GND")
     p = Strip(1, 90)
@@ -161,8 +161,8 @@ def project():
     head(1, 176, "5 V ロジック出力 (シフト UP / DOWN、セル、BL)")
     s.part("dc:SN74AHCT125", "U8", "SN74AHCT125PWR", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", at(1, 50, 192), {
         1: "GND", 4: "GND", 10: "GND", 13: "GND", 14: "+5V", 7: "GND",
-        2: "UP SIG Out_buf", 3: "UP_5V", 5: "DOWN SIG Out_buf", 6: "DOWN_5V",
-        9: "Starter_buf", 8: "STARTER_5V", 12: "BL_buf", 11: "BL_5V"})
+        12: "UP SIG Out_buf", 11: "UP_5V", 9: "DOWN SIG Out_buf", 8: "DOWN_5V",
+        2: "Starter_buf", 3: "STARTER_5V", 5: "BL_buf", 6: "BL_5V"})
     p = Strip(1, 180)
     p.C("100nF", "+5V", "GND")
     for a, b in (("UP SIG Out_buf", "UP_5V"), ("DOWN SIG Out_buf", "DOWN_5V"), ("Starter_buf", "STARTER_5V"), ("BL_buf", "BL_5V")):
