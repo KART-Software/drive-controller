@@ -79,11 +79,11 @@ def project():
 
     # ================================================================ 列 1: コネクタ、電源、USB
     head(0, 24, "コネクタ (JST XA / VH)")
-    # J1 = アナログ (18 ピン)、J2 = モーター出力・Shutdown・デジタル・+12 V (22 ピン)。並びは配置で決めた (spec §5.13)
-    s.part("Connector_Generic:Conn_02x09_Odd_Even", "J1", "B18B-XADSS-N", "dc:JST_XA_B18B-XADSS-N", at(0, 50, 46), {
-        1: "Clutch Pos", 2: "Stroke(RL) SIG", 3: "Stroke(RR) SIG", 4: "GND", 5: "GND", 6: "GND", 7: "TPS2", 8: "GND",
-        9: "APP Target1", 10: "GPS", 11: "BPS", 12: "GND", 13: "APPS1", 14: "APPS1 Out", 15: "APPS2", 16: "APPS2 Out",
-        17: "TPS1", 18: "TPS Out"})
+    # J1 = アナログ (16 ピン)、J2 = モーター出力・Shutdown・デジタル・+12 V (22 ピン)。並びは配置で決めた (spec §5.13)
+    s.part("Connector_Generic:Conn_02x08_Odd_Even", "J1", "B16B-XADSS-N", "dc:JST_XA_B16B-XADSS-N", at(0, 50, 46), {
+        1: "Clutch Pos", 2: "Stroke(RL) SIG", 3: "Stroke(RR) SIG", 4: "GND", 5: "TPS2", 6: "GND",
+        7: "APP Target1", 8: "GPS", 9: "BPS", 10: "GND", 11: "APPS1", 12: "APPS1 Out", 13: "APPS2", 14: "APPS2 Out",
+        15: "TPS1", 16: "TPS Out"})
     s.part("Connector_Generic:Conn_02x11_Odd_Even", "J2", "B22B-XADSS-N", "dc:JST_XA_B22B-XADSS-N", at(0, 50, 80), {
         1: "Motor B", 2: "Motor B", 3: "Motor A", 4: "Motor A", 5: "Shutdown In", 6: "Shutdown Out", 7: "REF SIG", 8: "GND",
         9: "CAN L", 10: "CAN H", 11: "Starter SIG Out", 12: "BL SIG Out", 13: "UP SIG Out", 14: "DOWN SIG Out",
@@ -141,7 +141,7 @@ def project():
     p = Strip(1, 30)
     p.C("100nF", "+3V3", "GND")
     for name in ("WSS(FL) SIG", "WSS(FR) SIG", "WSS(RL) SIG", "WSS(RR) SIG", "RPM(I) SIG"):
-        p.R("4.7k (DNP)", name, "+5V")          # センサーの出力の形が分かるまで未実装 (spec §8)
+        p.R("4.7k", name, "+5V")                # オープンコレクタのセンサーでも動き、線が抜けても入力が浮かない (spec §5.17)
     p.R("100k", "ETC Shutdown SIG", "GND")
 
     head(1, 78, "Teensy 4.1 (ピンソケット)")
@@ -149,10 +149,10 @@ def project():
         # SPI の割り当ては配線で決めた: IMU = LPSPI4 (10〜13)、ADC = LPSPI3 (CS 38 / MISO 39 / MOSI 26 / SCK 27)
         0: N, 1: N, 2: N, 3: N, 4: N, 5: N,
         6: N, 7: N, 8: "IMU_INT", 9: "IMU_CLKIN", 10: "IMU_CS", 11: "IMU_MOSI", 12: "IMU_MISO", 13: "IMU_SCK",
-        14: "REF_COUT", 15: "RPM(I)_buf", 16: "ETC Shutdown SIG_buf", 17: N, 18: N, 19: N,
-        20: "Motor FLT", 21: "Motor SLP", 22: "Motor PWM", 23: "Motor DIR", 24: "WSS(FL)_buf", 25: "WSS(FR)_buf",
-        26: "ADC_MOSI", 27: "ADC_SCK", 28: "WSS(RL)_buf", 29: "Shutdown Relay", 30: "CRX", 31: "CTX", 32: "Motor Power EN", 33: "UP SIG Out_buf", 34: "DOWN SIG Out_buf", 35: "Starter_buf",
-        36: "WSS(RR)_buf", 37: "BL_buf", 38: "ADC_CS", 39: "ADC_MISO", 40: N, 41: N,
+        14: "REF_COUT", 15: "RPM(I)_buf", 16: "ETC Shutdown SIG_buf", 17: "Motor FLT", 18: N, 19: N,
+        20: N, 21: N, 22: "Motor PWM", 23: N, 24: "WSS(FL)_buf", 25: "WSS(FR)_buf",
+        26: "ADC_MOSI", 27: "ADC_SCK", 28: "WSS(RL)_buf", 29: "Shutdown Relay", 30: "CRX", 31: "CTX", 32: "Motor Power EN", 33: "Starter_buf", 34: "BL_buf", 35: "UP SIG Out_buf",
+        36: "DOWN SIG Out_buf", 37: "WSS(RR)_buf", 38: "ADC_CS", 39: "ADC_MISO", 40: "Motor DIR", 41: "Motor SLP",
         42: "+5V", 43: "GND", 44: "+3V3", 45: "GND", 46: "GND", 47: "+3V3", "VBAT": "VBAT"})
     s.two("Device:Battery_Cell", "BT1", "XDCR-2032-603 (CR2032)", "dc:BatteryHolder_XDCR-2032-603", at(1, 20, 160), "d", "VBAT", "GND")
     p = Strip(1, 90)
@@ -161,8 +161,8 @@ def project():
     head(1, 176, "5 V ロジック出力 (シフト UP / DOWN、セル、BL)")
     s.part("dc:SN74AHCT125", "U8", "SN74AHCT125PWR", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", at(1, 50, 192), {
         1: "GND", 4: "GND", 10: "GND", 13: "GND", 14: "+5V", 7: "GND",
-        2: "UP SIG Out_buf", 3: "UP_5V", 5: "DOWN SIG Out_buf", 6: "DOWN_5V",
-        9: "Starter_buf", 8: "STARTER_5V", 12: "BL_buf", 11: "BL_5V"})
+        12: "UP SIG Out_buf", 11: "UP_5V", 9: "DOWN SIG Out_buf", 8: "DOWN_5V",
+        2: "Starter_buf", 3: "STARTER_5V", 5: "BL_buf", 6: "BL_5V"})
     p = Strip(1, 180)
     p.C("100nF", "+5V", "GND")
     for a, b in (("UP SIG Out_buf", "UP_5V"), ("DOWN SIG Out_buf", "DOWN_5V"), ("Starter_buf", "STARTER_5V"), ("BL_buf", "BL_5V")):
@@ -174,8 +174,8 @@ def project():
     s.part("dc:TLV9004", "U9", "TLV9004IPWR", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", at(1, 50, 258), {
         4: "+5V", 11: "GND",
         # 回路の割り当ては配線で決めた (1 = APPS2、2 = TPS1、3 = APPS1、4 = モーター電流)
-        3: "APPS2", 2: "APPS2_buf", 1: "APPS2_buf", 5: "TPS1", 6: "TPS_buf", 7: "TPS_buf",
-        10: "APPS1", 9: "APPS1_buf", 8: "APPS1_buf", 12: "Motor CS", 13: "Motor CS_buf", 14: "Motor CS_buf"})
+        3: "APPS2_IN", 2: "APPS2_buf", 1: "APPS2_buf", 5: "TPS1_IN", 6: "TPS_buf", 7: "TPS_buf",
+        10: "APPS1_IN", 9: "APPS1_buf", 8: "APPS1_buf", 12: "Motor CS", 13: "Motor CS_buf", 14: "Motor CS_buf"})
     p = Strip(1, 246)
     p.C("100nF", "+5V", "GND")
     p.R("100", "APPS1_buf", "APPS1 Out")
@@ -210,7 +210,7 @@ def project():
     p.C("10nF", "+3V3", "GND")
 
     head(2, 160, "モーター電源のハイサイドスイッチ (spec §5.7)")
-    s.two("Device:Fuse", "F2", "5x20 mm (696108003002)", "dc:Fuseholder_Wuerth_696108003002", at(2, 30, 170), "r", "Motor 12V In", "VM_FUSED")
+    s.two("Device:Fuse", "F2", "5x20 mm (PTF-77)", "dc:Fuseholder_XFCN_PTF-77", at(2, 30, 170), "r", "Motor 12V In", "VM_FUSED")
     s.two("Device:D_Zener", "D3", "SMDJ16A", "Diode_SMD:D_SMC", at(2, 30, 180), "r", "VM_FUSED", "Motor 0V")
     s.part("dc:BTS7008-1EPP", "U4", "BTS7008-1EPP", "Package_SO:Infineon_PG-TSDSO-14-22", at(2, 50, 200), {
         15: "VM_FUSED", 1: "HSS_GND", 2: "HSS_IN", 3: "HSS_DEN", 4: N, 5: N, 6: N, 7: N, 11: N,
@@ -233,11 +233,12 @@ def project():
     p.R("10k", "Motor FLT", "+3V3")
 
     head(2, 276, "Shutdown のフォトリレー")
-    s.part("dc:AQY212GS", "K1", "AQY212GSX", "Package_SO:SOP-4_4.4x2.6mm_P1.27mm", at(2, 50, 290),
-           {1: "SDR_A", 2: "GND", 3: "Shutdown In", 4: "Shutdown Out"})
+    s.part("dc:AQY212GS", "K1", "AQY212GSX", "dc:Panasonic_SOP-4_AQY212GS", at(2, 50, 290),
+           {1: "SDR_A", 2: "SDR_K", 3: "Shutdown In", 4: "Shutdown Out"})
     p = Strip(2, 284)
-    p.R("330", "Shutdown Relay", "SDR_A")
+    p.R("470", "+5V", "SDR_A")                    # LED に約 8 mA。Teensy のピンでは直接引かず、Q1 で GND 側を切る (spec §5.17)
     p.R("10k", "Shutdown Relay", "GND")
+    s.part("Transistor_FET:AO3400A", "Q1", "AO3400A", "Package_TO_SOT_SMD:SOT-23", at(2, 20, 306), {1: "Shutdown Relay", 2: "GND", 3: "SDR_K"})
 
     # ================================================================ 列 4: ADC、CAN、予備の 5 V、取り付け穴
     head(3, 24, "ADC (自作 ADS8688A モジュール 2 枚、デイジーチェーン。U10 → U11 → MISO)")
@@ -258,11 +259,11 @@ def project():
     p.C("10uF", "+5V", "GND", C0805)
     p.C("10uF", "+5V", "GND", C0805)
 
-    head(3, 136, "CAN (終端はジャンパ JP1。既定は切断)")
+    head(3, 136, "CAN (終端ははんだジャンパ JP1。既定は切断)")
     s.part("dc:TJA1044GT3", "U13", "TJA1044GT/3", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", at(3, 50, 150),
            {1: "CTX", 2: "GND", 3: "+5V", 4: "CRX", 5: "+3V3", 6: "CAN L", 7: "CAN H", 8: "GND"})
-    s.part("dc:NUP2105L", "D4", "TPNUP2105LT1G", "Package_TO_SOT_SMD:SOT-23", at(3, 50, 168), {1: "CAN H", 2: "CAN L", 3: "GND"})
-    s.part("Connector_Generic:Conn_01x02", "JP1", "CAN 終端", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", at(3, 50, 180),
+    s.part("dc:NUP2105L", "D4", "TPNUP2105LT1G", "Package_TO_SOT_SMD:SOT-23", at(3, 50, 168), {1: "CAN L", 2: "CAN H", 3: "GND"})
+    s.part("Jumper:SolderJumper_2_Open", "JP1", "CAN 終端", "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm", at(3, 50, 180),
            {1: "CAN H", 2: "CAN_TERM"})
     p = Strip(3, 144)
     p.C("100nF", "+5V", "GND")
@@ -277,17 +278,24 @@ def project():
     p.C("100nF", "+5V", "GND")
     p.C("1uF", "+5V_AUX", "GND")
 
-    head(3, 232, "取り付け穴 (4 つとも GND につながない)")
+    head(3, 232, "取り付け穴 (4 つとも GND につながない)、実装用の基準マークと位置決め穴")
     for i in range(4):
         s.part("Mechanical:MountingHole", f"MH{i + 1}", "5.1mm", "dc:MountingHole_5.1mm", at(3, 10 + 12 * i, 244), {})
     for i in range(3):          # 実装機の位置合わせ用の基準マーク (部品面)
         s.part("Mechanical:Fiducial", f"FID{i + 1}", "Fiducial", "Fiducial:Fiducial_1mm_Mask2mm", at(3, 70 + 12 * i, 244), {})
+    for i in range(3):          # JLC の実装で基板を固定する位置決め穴
+        s.part("Mechanical:MountingHole", f"TH{i + 1}", "1.152mm", "MountingHole:ToolingHole_1.152mm", at(3, 115 + 14 * i, 244), {})
 
     # ================================================================ APPS・TPS の断線の検出 (spec §5.16)。図では J1 の右、R1 の下。
     # ほかの抵抗の番号 (R1〜R39) が動かないように最後に作る
     p = Strip(0, 36)
     for name, to in (("APPS1", "GND"), ("APPS2", "+5V"), ("TPS1", "+5V"), ("TPS2", "GND")):
         p.R("47k", name, to)
+    # ================================================================ 2026-12-18 のレビューで足したもの (spec §5.17)。番号がずれないように最後に作る
+    for name in ("APPS1", "APPS2", "TPS1"):       # この基板だけ電源が落ちたとき、センサーから U9 へ流れ込む電流を抑える
+        p.R("10k", name, f"{name}_IN")
+    p = Strip(2, 218)
+    p._two("Device:C_Polarized", "C", "220uF 35V", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", "VM_FUSED", "Motor 0V")    # G2 の電源。U4 の手前
     return pro
 
 

@@ -891,7 +891,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:SOP-4_4.4x2.6mm_P1.27mm"
+		(property "Footprint" "dc:Panasonic_SOP-4_AQY212GS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

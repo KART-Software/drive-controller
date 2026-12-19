@@ -66,22 +66,29 @@ FOOTPRINTS = {
     "ADS8688A_Module": (ads_module(), [(-10.16, 0.0, 10.16, 17.78)], [(-11.16, -3.4, 11.16, 21.18)], "smd exclude_from_pos_files",
                         "自作 ADS8688A モジュール v1.0 (手はんだ)。コートヤードはランドの先から 2 mm、左右は 1 mm (モジュールどうしは 2 mm あく。ほかの部品との左右 2 mm は build_pcb.py が確かめる)"),
     "JST_XA_B22B-XADSS-N": (xad(22), [(-28.75, -3.8, 3.75, 6.3)], None, "through_hole", "JST XA 2 列 22 ピン (B = 32.5、幅 10.1)"),
-    "JST_XA_B18B-XADSS-N": (xad(18), [(-23.75, -3.8, 3.75, 6.3)], None, "through_hole", "JST XA 2 列 18 ピン (B = 27.5、幅 10.1)"),
+    "JST_XA_B16B-XADSS-N": (xad(16), [(-21.25, -3.8, 3.75, 6.3)], None, "through_hole", "JST XA 2 列 16 ピン (B = 25.0、幅 10.1)"),
     "JST_XA_B08B-XADSS-N": (xad(8), [(-11.25, -3.8, 3.75, 6.3)], None, "through_hole", "JST XA 2 列 8 ピン (B = 15.0、幅 10.1)"),
-    "Fuseholder_Wuerth_696108003002": ([th(1, 0, 0, 1.5, 2.8), th(2, 22.6, 0, 1.5, 2.8)], [(-0.97, -4.65, 23.57, 4.65)], None,
-                                       "through_hole", "Würth 696108003002 (5 × 20 mm、ピン間 22.6)"),
+    "Fuseholder_XFCN_PTF-77": ([th(1, 0, 0, 1.6, 2.8), th(2, 22.5, 0, 1.6, 2.8)], [(-0.95, -4.7, 23.45, 4.7)], None,
+                               "through_hole", "XFCN PTF-77 (5 × 20 mm、ピン間 22.5、ふた付き)。Würth 696108003002 (ピン間 22.6) も入る"),
+    "Panasonic_SOP-4_AQY212GS": ([("1", -3.0, 1.27, "smd", 0, (1.2, 0.8)), ("2", -3.0, -1.27, "smd", 0, (1.2, 0.8)),
+                                  ("3", 3.0, -1.27, "smd", 0, (1.2, 0.8)), ("4", 3.0, 1.27, "smd", 0, (1.2, 0.8))],
+                                 [(-2.2, -2.15, 2.2, 2.15), (-1.9, 1.35, -1.4, 1.85)], [(-3.85, -2.4, 3.85, 2.4)], "smd",
+                                 "Panasonic AQY212GS (SOP 4 ピン、足の間隔 2.54)。ランドはデータシートの推奨 (0.8 × 1.2、列の間 6.0)。小さい四角が 1 番の印"),
     "PogoPin_YTC1P": ([("1", 0, 0, "smdc", 0, (2.2, 2.2))], [(-1.0, -1.0, 1.0, 1.0)], [(-1.2, -1.2, 1.2, 1.2)], "smd",
                       "YIYUAN YTC1P ポゴピン (台座 2.0 mm)。LCSC の登録ランドは 2.3 mm だが、2.54 mm 間隔で 2 本並べるので 2.2 mm にした"),
     "BatteryHolder_XDCR-2032-603": ([("1", -14.5, 0, "smd", 0, (3.0, 4.2)), ("2", 14.5, 0, "smd", 0, (3.0, 4.2))],
-                                    [(-11.0, -8.0, 11.0, 8.0)], [(-16.25, -8.25, 16.25, 8.25)], "smd",
-                                    "CR2032 ホルダー XDCR-2032-603 (LCSC の登録ランド。1 = +、2 = − は登録データのシルクから。実物で要確認)"),
+                                    [(-11.0, -8.0, 11.0, 8.0)],
+                                    [(-16.25, -8.25, 16.25, 8.25), (-5.7, 8.3, 5.7, 10.2), (-5.7, -10.2, 5.7, -8.3)], "smd",
+                                    "CR2032 ホルダー XDCR-2032-603 (LCSC の登録ランド。電池 (直径 20 mm) が上下にはみ出すぶんもコートヤードに入れた。1 = +、2 = − は登録データのシルクから。実物で要確認。1 番の内側に + の印)",
+                                    [((-10.15, 0), (-8.65, 0)), ((-9.4, -0.75), (-9.4, 0.75))]),
     "MountingHole_5.1mm": ([("", 0, 0, "np", 5.1, (5.1, 5.1))], [(-3.5, -3.5, 3.5, 3.5)], None,
                            "exclude_from_pos_files exclude_from_bom", "取り付け穴 5.1 mm"),
 }
 
 
 def footprint(name, spec):
-    pads, boxes, courtyards, attr, descr = spec
+    pads, boxes, courtyards, attr, descr, *rest = spec
+    lines = rest[0] if rest else []         # シルクの線 ((x0, y0), (x1, y1)) (極性の印など)
     x0, y0, x1, y1 = boxes[0]
     font = "(effects (font (size 1 1) (thickness 0.15)))"
     out = [f'(footprint "{name}"\n\t(version 20241229)\n\t(generator "dc_gen_lib")\n\t(layer "F.Cu")\n\t(descr "{descr}")\n',
@@ -99,6 +106,8 @@ def footprint(name, spec):
         rect(box, "F.Fab", 0.1)
     for box in courtyards or [(x0 - 0.25, y0 - 0.25, x1 + 0.25, y1 + 0.25)]:
         rect(box, "F.CrtYd", 0.05)
+    for (a, b), (c, d) in lines:
+        out.append(f'\t(fp_line (start {a:.3f} {-b:.3f}) (end {c:.3f} {-d:.3f}) (stroke (width 0.2) (type solid)) (layer "F.SilkS"))\n')
     for num, x, y, kind, drill, (w, h) in pads:
         at = f"(at {x + 0.0:.4f} {-y + 0.0:.4f})"
         if kind == "smd":

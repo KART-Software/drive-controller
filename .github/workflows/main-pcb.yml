@@ -1,0 +1,80 @@
+name: main-pcb
+
+# Drive Controller 基板 (hardware/main-pcb) を白紙から作り直し、コミットされている生成物と同じか確かめて、発注ファイルを artifact に出す。
+# 決めたことは hardware/main-pcb/docs/spec.md §10。
+
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - "hardware/main-pcb/**"
+      - ".github/workflows/main-pcb.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-pcb-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 手元と同じ版の KiCad (公式のイメージ。pcbnew の Python と記号・フットプリントのライブラリ入り)。
+    # イメージの利用者は kicad だが、作業場所に書けるよう root で動かす
+    container:
+      image: kicad/kicad:10.0.9
+      options: --user root
+    defaults:
+      run:
+        shell: bash
+        working-directory: hardware/main-pcb
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: KiCad の設定 (標準ライブラリの表) を HOME へ
+        run: |
+          mkdir -p "$HOME/.config"
+          cp -r /home/kicad/.config/kicad "$HOME/.config/"
+          kicad-cli version
+          python3 -c "import pcbnew; print('pcbnew', pcbnew.Version())"
+
+      - name: コミットされている生成物を控える
+        run: |
+          mkdir -p /tmp/committed
+          cp -a lib kicad /tmp/committed/
+
+      - name: 作り直す (ライブラリ → 回路図 → 基板)
+        id: build
+        run: |
+          python3 tools/gen_lib.py
+          python3 tools/build_sch.py
+          python3 tools/build_pcb.py
+
+      - name: 生成物がコミットと同じか
+        run: |
+          ignore=(-x '*.kicad_prl' -x 'fp-info-cache' -x '*-backups' -x '*.bak')
+          if ! diff -rq "${ignore[@]}" /tmp/committed/lib lib || ! diff -rq "${ignore[@]}" /tmp/committed/kicad kicad; then
+            echo "::error::作り直した lib/ か kicad/ がコミットと違う。手元で gen_lib.py → build_sch.py → build_pcb.py を動かしてコミットする"
+            diff -ru "${ignore[@]}" /tmp/committed/lib lib | head -100 || true
+            diff -ru "${ignore[@]}" /tmp/committed/kicad kicad | head -200 || true
+            exit 1
+          fi
+
+      - name: 発注ファイル
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python3 tools/fab.py
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: main-pcb-fab
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            hardware/main-pcb/out/fab/
+            hardware/main-pcb/out/drive_controller-drc.json
+            hardware/main-pcb/out/erc.rpt
